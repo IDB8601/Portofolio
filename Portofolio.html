@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muh. Nurihsan Anugrah | Vibe Coding</title>
+    <meta name="description" content="Saya membangun pengalaman digital yang indah dan fungsional.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #070707;
+            --text: #F3F4F6;
+            --muted: #9CA3AF;
+            --accent: #CCFF00; /* Neon Chartreuse untuk Vibe yang berani */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+            cursor: none; /* Menyembunyikan cursor default untuk cursor kustom */
+        }
+
+        @media (max-width: 768px) {
+            body {
+                cursor: auto;
+            }
+        }
+
+        h1, h2, h3, h4, .brand, .skill-number, .marquee {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px; /* Offset untuk fixed navbar */
+        }
+
+        /* Tekstur Noise untuk estetika brutalist/modern */
+        .noise {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+
+        /* Cursor Kustom */
+        .cursor {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            mix-blend-mode: difference;
+            display: none;
+        }
+
+        @media (pointer: fine) {
+            .cursor { display: block; }
+        }
+
+        .cursor.hovering {
+            width: 60px;
+            height: 60px;
+            background-color: var(--text);
+            border-color: var(--text);
+        }
+
+        /* Navigasi */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(7, 7, 7, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Layout Umum Section */
+        section {
+            padding: 6rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 4rem;
+            color: var(--text);
+            position: relative;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 40px;
+            height: 4px;
+            background-color: var(--accent);
+            transition: width 0.4s ease;
+        }
+
+        section:hover .section-title::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        #hero > * {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        #hero.visible > * {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero-subtitle {
+            font-size: 1rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 1.5rem;
+            transition-delay: 0.1s;
+        }
+
+        .hero-title {
+            font-size: clamp(3.5rem, 8vw, 8rem);
+            font-weight: 700;
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            transition-delay: 0.3s;
+        }
+
+        .hero-desc {
+            font-size: clamp(1.2rem, 2vw, 1.5rem);
+            color: var(--muted);
+            max-width: 600px;
+            transition-delay: 0.5s;
+        }
+
+        /* Marquee Animasi Vibe Coding */
+        .marquee-container {
+            width: 100vw;
+            margin-left: calc(-50vw + 50%);
+            overflow: hidden;
+            background: var(--accent);
+            color: var(--bg);
+            padding: 2rem 0;
+            transform: rotate(-2deg) scale(1.05);
+            position: relative;
+            z-index: 10;
+            margin-top: 2rem;
+            margin-bottom: 6rem;
+            box-shadow: 0 0 40px rgba(204, 255, 0, 0.2);
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .marquee-container.visible {
+            opacity: 1;
+        }
+
+        .marquee {
+            display: flex;
+            white-space: nowrap;
+            animation: scroll 15s linear infinite;
+            font-weight: 700;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .marquee span {
+            padding-right: 2rem;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Tentang Saya */
+        .about-content {
+            max-width: 900px;
+        }
+
+        .about-content p.lead {
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--text);
+            margin-bottom: 2rem;
+            line-height: 1.3;
+            letter-spacing: -0.5px;
+        }
+
+        .about-content p.lead span {
+            color: var(--accent);
+        }
+
+        .about-content p.desc {
+            font-size: clamp(1.1rem, 2vw, 1.3rem);
+            color: var(--muted);
+            line-height: 1.8;
+            max-width: 700px;
+        }
+
+        .about-content strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        /* Keahlian */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .skill-item {
+            padding: 3rem 2rem;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-item::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at top right, rgba(204, 255, 0, 0.1), transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .skill-item:hover {
+            border-color: rgba(204, 255, 0, 0.3);
+            transform: translateY(-10px);
+        }
+
+        .skill-item:hover::before {
+            opacity: 1;
+        }
+
+        .skill-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.05);
+            margin-bottom: 1.5rem;
+            transition: color 0.4s ease;
+            line-height: 1;
+        }
+
+        .skill-item:hover .skill-number {
+            color: var(--accent);
+        }
+
+        .skill-name {
+            font-size: 1.5rem;
+            color: var(--text);
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .skill-desc {
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Portofolio / Proyek */
+        .projects-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .project-row:first-child {
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .project-row::after {
+            content: '';
+            position: absolute;
+            bottom: -1px; left: 0;
+            width: 0; height: 1px;
+            background: var(--accent);
+            transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .project-row:hover::after {
+            width: 100%;
+        }
+
+        .project-row:hover {
+            padding: 4.5rem 0;
+        }
+
+        .project-title {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            color: var(--muted);
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+
+        .project-row:hover .project-title {
+            color: var(--text);
+            transform: translateX(20px);
+        }
+
+        .project-status {
+            font-size: 1rem;
+            color: var(--bg);
+            background: var(--text);
+            padding: 0.6rem 2rem;
+            border-radius: 50px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.4s ease;
+        }
+
+        .project-row:hover .project-status {
+            background: var(--accent);
+            transform: scale(1.05);
+        }
+
+        /* Kontak */
+        #contact {
+            margin-top: 5rem;
+            margin-bottom: 5rem;
+        }
+
+        .contact-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .contact-email {
+            font-size: clamp(2rem, 6vw, 6rem);
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+            margin-bottom: 4rem;
+            transition: all 0.4s ease;
+            line-height: 1.1;
+            word-break: break-word;
+            letter-spacing: -2px;
+        }
+
+        .contact-email:hover {
+            color: var(--accent);
+            text-shadow: 0 0 30px rgba(204, 255, 0, 0.3);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .social-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .social-links a::before {
+            content: '↗';
+            color: var(--accent);
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .social-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--accent);
+        }
+
+        .social-links a:hover::before {
+            transform: translate(3px, -3px);
+        }
+
+        .social-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Footer */
+        footer {
+            padding: 2rem 5%;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 4rem;
+        }
+
+        /* Responsivitas Mobile */
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem 5%;
+                flex-direction: column;
+                gap: 1rem;
+                background: var(--bg);
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+            }
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+                gap: 0.5rem;
+            }
+            .nav-links a {
+                font-size: 0.75rem;
+            }
+            .hero-title {
+                font-size: 3.5rem;
+            }
+            .project-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1.5rem;
+                padding: 2.5rem 0;
+            }
+            .project-row:hover {
+                padding: 2.5rem 0;
+            }
+            .project-row:hover .project-title {
+                transform: translateX(10px);
+            }
+            .project-title {
+                font-size: 2rem;
+                color: var(--text); /* Tetap terbaca jelas di mobile */
+            }
+            .marquee-container {
+                transform: rotate(-3deg) scale(1.1);
+                margin: 3rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+    <div class="cursor" id="cursor"></div>
+
+    <nav>
+        <a href="#hero" class="brand">MNA<span>.</span></a>
+        <div class="nav-links">
+            <a href="#about" class="hover-target">Tentang</a>
+            <a href="#skills" class="hover-target">Keahlian</a>
+            <a href="#portfolio" class="hover-target">Proyek</a>
+            <a href="#contact" class="hover-target">Kontak</a>
+        </div>
+    </nav>
+
+    <section id="hero">
+        <div class="hero-subtitle">Portofolio Personal</div>
+        <h1 class="hero-title">Muh.<br>Nurihsan<br>Anugrah</h1>
+        <p class="hero-desc">Saya membangun pengalaman digital yang indah dan fungsional.</p>
+    </section>
+
+    <div class="marquee-container">
+        <div class="marquee">
+            <span>VIBE CODING &mdash; VIBE CODING &mdash; VIBE CODING &mdash; VIBE CODING &mdash; VIBE CODING &mdash;&nbsp;</span>
+            <span>VIBE CODING &mdash; VIBE CODING &mdash; VIBE CODING &mdash; VIBE CODING &mdash; VIBE CODING &mdash;&nbsp;</span>
+        </div>
+    </div>
+
+    <section id="about">
+        <h2 class="section-title">Tentang Saya</h2>
+        <div class="about-content">
+            <p class="lead">Halo, saya <span>Muh. Nurihsan Anugrah</span>.</p>
+            <p class="desc">Seorang profesional dengan fokus utama pada <strong>Vibe Coding</strong>. Saya percaya bahwa kode bukan sekadar deretan instruksi logika, melainkan kanvas untuk menciptakan ritme, estetika, dan interaksi yang hidup. Tujuan saya adalah memastikan bahwa setiap produk digital tidak hanya berfungsi dengan sempurna, tapi juga memberikan "rasa" yang tepat dan pengalaman yang tak terlupakan bagi penggunanya.</p>
+        </div>
+    </section>
+
+    <section id="skills">
+        <h2 class="section-title">Keahlian</h2>
+        <div class="skills-grid">
+            <div class="skill-item hover-target">
+                <div class="skill-number">01</div>
+                <h3 class="skill-name">Vibe Coding</h3>
+                <p class="skill-desc">Menciptakan ritme dan estetika dalam setiap baris kode, memastikan produk tidak hanya berfungsi, tapi "terasa" hidup dan memukau.</p>
+            </div>
+            <div class="skill-item hover-target">
+                <div class="skill-number">02</div>
+                <h3 class="skill-name">Creative Development</h3>
+                <p class="skill-desc">Menggabungkan keandalan logika teknis dengan desain visual untuk membangun antarmuka pengguna yang interaktif dan dinamis.</p>
+            </div>
+            <div class="skill-item hover-target">
+                <div class="skill-number">03</div>
+                <h3 class="skill-name">Digital Experience</h3>
+                <p class="skill-desc">Merancang perjalanan pengguna yang intuitif, mulus, dan berkesan dari awal interaksi hingga akhir.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="portfolio">
+        <h2 class="section-title">Portofolio</h2>
+        <div class="projects-list">
+            <a href="#portfolio" class="project-row hover-target">
+                <h3 class="project-title">Project Alpha</h3>
+                <span class="project-status">SOON</span>
+            </a>
+            <a href="#portfolio" class="project-row hover-target">
+                <h3 class="project-title">Project Beta</h3>
+                <span class="project-status">SOON</span>
+            </a>
+            <a href="#portfolio" class="project-row hover-target">
+                <h3 class="project-title">Project Gamma</h3>
+                <span class="project-status">SOON</span>
+            </a>
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2 class="section-title">Mari Berkolaborasi</h2>
+        <div class="contact-content">
+            <a href="mailto:nurihsananugrah21@gmail.com" class="contact-email hover-target">nurihsananugrah21@gmail.com</a>
+            <div class="social-links">
+                <a href="https://www.linkedin.com/in/nurihsan-anugrah" target="_blank" rel="noopener" class="hover-target">LinkedIn</a>
+                <a href="https://github.com/IDB8601" target="_blank" rel="noopener" class="hover-target">GitHub</a>
+                <a href="https://instagram.com/ugaagg" target="_blank" rel="noopener" class="hover-target">Instagram</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Muh. Nurihsan Anugrah. Dibuat dengan passion dan Vibe.</p>
+    </footer>
+
+    <script>
+        // Logika Cursor Kustom
+        const cursor = document.getElementById('cursor');
+        const hoverTargets = document.querySelectorAll('.hover-target, a, button, .project-row');
+
+        if (window.matchMedia("(pointer: fine)").matches) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+
+            hoverTargets.forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    cursor.classList.add('hovering');
+                });
+                el.addEventListener('mouseleave', () => {
+                    cursor.classList.remove('hovering');
+                });
+            });
+        }
+
+        // Animasi Scroll Reveal
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Memilih semua section dan marquee untuk dianimasikan
+        document.querySelectorAll('section, .marquee-container').forEach(element => {
+            observer.observe(element);
+        });
+    </script>
+</body>
+</html>
